@@ -9,5 +9,5 @@ Drop your painting photos here with these filenames and the gallery will pick th
   work-6.jpg   -> "Hollow"
   portrait.jpg -> your photo/portrait for the Statement section
 
-Titles, years, and medium can be edited in js/main.js (the `works` array at the top).
-To add more pieces, add another object to that array.
+Titles, years, and medium can be edited in src/components/Gallery.astro (the `works` array at the top).
+To add more pieces, add another object to that array (and a matching image file here).
