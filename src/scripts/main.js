@@ -45,8 +45,6 @@ if (!isCoarsePointer) {
   let mouseY = window.innerHeight / 2;
   let curX = mouseX;
   let curY = mouseY;
-  let lastX = mouseX;
-  let lastY = mouseY;
 
   document.addEventListener("mousemove", (e) => {
     mouseX = e.clientX;
@@ -66,24 +64,54 @@ if (!isCoarsePointer) {
     if (e.target.closest(interestSelector)) cursor.classList.remove("eye-interest");
   });
 
-  function tick() {
+  // the eye watches the nearest link/artwork on the page rather than just the mouse
+  const lookables = Array.from(document.querySelectorAll(interestSelector));
+  const LOOK_SCAN_INTERVAL = 150;
+  const LOOK_FALLOFF = 1200;
+  let lookTarget = null;
+  let lastLookScan = 0;
+  let irisOx = 0;
+  let irisOy = 0;
+
+  function findNearestLookable(x, y) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const el of lookables) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const closestX = Math.max(r.left, Math.min(x, r.right));
+      const closestY = Math.max(r.top, Math.min(y, r.bottom));
+      const d = Math.hypot(closestX - x, closestY - y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, d };
+      }
+    }
+    return best;
+  }
+
+  function tick(now) {
     // organic lag
     curX += (mouseX - curX) * 0.22;
     curY += (mouseY - curY) * 0.22;
     cursor.style.transform = `translate(${curX}px, ${curY}px) translate(-50%, -50%)`;
 
-    // subtle iris look toward motion direction
-    const dx = mouseX - lastX;
-    const dy = mouseY - lastY;
-    lastX = mouseX;
-    lastY = mouseY;
-    const dist = Math.min(Math.hypot(dx, dy), 20);
-    if (dist > 0.5) {
-      const angle = Math.atan2(dy, dx);
-      const ox = Math.cos(angle) * (dist / 20) * 5;
-      const oy = Math.sin(angle) * (dist / 20) * 3;
-      irisGroup.style.transform = `translate(${ox}px, ${oy}px)`;
+    if (now - lastLookScan > LOOK_SCAN_INTERVAL) {
+      lastLookScan = now;
+      lookTarget = findNearestLookable(curX, curY);
     }
+
+    let targetOx = 0;
+    let targetOy = 0;
+    if (lookTarget) {
+      const angle = Math.atan2(lookTarget.cy - curY, lookTarget.cx - curX);
+      const strength = Math.max(1 - lookTarget.d / LOOK_FALLOFF, 0.3);
+      targetOx = Math.cos(angle) * 8 * strength;
+      targetOy = Math.sin(angle) * 5 * strength;
+    }
+    irisOx += (targetOx - irisOx) * 0.15;
+    irisOy += (targetOy - irisOy) * 0.15;
+    irisGroup.style.transform = `translate(${irisOx}px, ${irisOy}px)`;
 
     requestAnimationFrame(tick);
   }
