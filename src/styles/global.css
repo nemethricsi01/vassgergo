@@ -26,8 +26,11 @@ body{
   cursor: none;
 }
 
+a, button, [role="button"]{ cursor: none; }
+
 @media (pointer: coarse){
   body{ cursor: auto; }
+  a, button, [role="button"]{ cursor: auto; }
   .cursor-eye{ display:none; }
 }
 
