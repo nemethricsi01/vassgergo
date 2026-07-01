@@ -230,6 +230,15 @@ section{ padding: 8rem 6vw; position: relative; }
   background: var(--teal-deep);
   border: 1px solid var(--line);
 }
+.artwork--wide{
+  grid-column: span 2;
+}
+.artwork--wide .artwork-frame{
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 860px){
+  .artwork--wide{ grid-column: span 1; }
+}
 .artwork-frame img{
   width:100%; height:100%; object-fit: cover;
   transition: transform 700ms cubic-bezier(.2,.8,.2,1), filter 700ms ease;
@@ -382,6 +391,9 @@ section{ padding: 8rem 6vw; position: relative; }
   background-size: cover;
   background-position: center;
   border: 1px solid var(--line);
+}
+.lightbox-media.wide{
+  aspect-ratio: 16/9;
 }
 .lightbox-figure figcaption{
   display:flex; justify-content: space-between;

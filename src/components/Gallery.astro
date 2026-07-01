@@ -1,11 +1,17 @@
 ---
 const works = [
-  { title: 'Beneath',     year: '2024', medium: 'Oil on canvas', file: 'work-1.jpg', palette: 0 },
-  { title: 'Two-Faced',   year: '2024', medium: 'Oil on canvas', file: 'work-2.jpg', palette: 1 },
-  { title: 'Marionette',  year: '2023', medium: 'Oil on canvas', file: 'work-3.jpg', palette: 2 },
-  { title: 'Unmasked',    year: '2023', medium: 'Oil on canvas', file: 'work-4.jpg', palette: 0 },
-  { title: 'Second Skin', year: '2022', medium: 'Oil on canvas', file: 'work-5.jpg', palette: 1 },
-  { title: 'Hollow',      year: '2022', medium: 'Oil on canvas', file: 'work-6.jpg', palette: 2 },
+  { title: 'Fracture',   year: '2024', medium: 'Oil on canvas', file: 'work-1.jpg',  palette: 0 },
+  { title: 'Playroom',   year: '2024', medium: 'Oil on canvas', file: 'work-2.jpg',  palette: 1, wide: true },
+  { title: 'Witness',    year: '2022', medium: 'Oil on canvas', file: 'work-3.jpg',  palette: 2 },
+  { title: 'Extraction', year: '2023', medium: 'Oil on canvas', file: 'work-4.jpg',  palette: 0 },
+  { title: 'Second Skin',year: '2023', medium: 'Oil on canvas', file: 'work-5.jpg',  palette: 1 },
+  { title: 'Two-Faced',  year: '2024', medium: 'Oil on canvas', file: 'work-6.jpg',  palette: 2 },
+  { title: 'Unmasked',   year: '2023', medium: 'Oil on canvas', file: 'work-7.jpg',  palette: 0 },
+  { title: 'Hollow',     year: '2022', medium: 'Oil on canvas', file: 'work-8.jpg',  palette: 1 },
+  { title: 'Beneath',    year: '2024', medium: 'Oil on canvas', file: 'work-9.jpg',  palette: 2 },
+  { title: 'Bleed',      year: '2023', medium: 'Oil on canvas', file: 'work-10.jpg', palette: 0 },
+  { title: 'Double',     year: '2022', medium: 'Oil on canvas', file: 'work-11.jpg', palette: 1 },
+  { title: 'Undone',     year: '2024', medium: 'Oil on canvas', file: 'work-12.jpg', palette: 2 },
 ];
 
 const palettes = [
@@ -22,11 +28,12 @@ const palettes = [
       const style = `--pl-a:${p.a}; --pl-b:${p.b}; --pl-mid:${p.mid}; --pl-mask:${p.mask}`;
       return (
         <article
-          class="artwork"
+          class:list={['artwork', { 'artwork--wide': w.wide }]}
           data-title={w.title}
           data-meta={`${w.medium}, ${w.year}`}
           data-file={w.file}
           data-bg={p.b}
+          data-wide={w.wide ? 'true' : undefined}
         >
           <div class="artwork-frame" style={style}>
             <img
