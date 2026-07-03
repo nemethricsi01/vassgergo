@@ -128,3 +128,21 @@ if (!isCoarsePointer) {
   }
   scheduleIdleBlink();
 }
+
+// ---------- animated favicon (blinks independently of the cursor) ----------
+const favicon = document.querySelector('link[rel="icon"]');
+if (favicon) {
+  const openHref = favicon.getAttribute("href");
+  const closedHref =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cellipse cx='50' cy='30' rx='46' ry='26' fill='%23ece6db'/%3E%3Cpath d='M8,30 Q50,44 92,30' stroke='%230b0d12' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E";
+
+  function scheduleFaviconBlink() {
+    const delay = 2400 + Math.random() * 3800;
+    setTimeout(() => {
+      favicon.setAttribute("href", closedHref);
+      setTimeout(() => favicon.setAttribute("href", openHref), 150);
+      scheduleFaviconBlink();
+    }, delay);
+  }
+  scheduleFaviconBlink();
+}
