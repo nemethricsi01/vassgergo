@@ -6,10 +6,9 @@ const lbMeta = document.getElementById("lbMeta");
 const lightboxClose = document.getElementById("lightboxClose");
 
 function openLightbox(el) {
-  const { title, meta, src, bg, wide } = el.dataset;
-  lightboxMedia.style.backgroundImage = `url("${src}")`;
-  lightboxMedia.style.backgroundColor = bg || "";
-  lightboxMedia.classList.toggle("wide", wide === "true");
+  const { title, meta, src } = el.dataset;
+  lightboxMedia.src = src;
+  lightboxMedia.alt = title || "";
   lbTitle.textContent = title;
   lbMeta.textContent = meta;
   lightbox.classList.add("open");

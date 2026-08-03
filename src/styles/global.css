@@ -439,15 +439,15 @@ a.artwork{ display: block; }
 }
 .lightbox.open .lightbox-figure{ transform: scale(1); }
 .lightbox-media{
-  width: 100%;
-  aspect-ratio: 3/4;
+  display: block;
+  max-width: 100%;
   max-height: 78vh;
-  background-size: cover;
-  background-position: center;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  background: var(--teal-deep);
   border: 1px solid var(--line);
-}
-.lightbox-media.wide{
-  aspect-ratio: 16/9;
 }
 .lightbox-figure figcaption{
   display:flex; justify-content: space-between;
