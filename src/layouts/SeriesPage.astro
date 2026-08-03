@@ -1,0 +1,60 @@
+---
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { getSeries } from '../lib/series.js';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const seriesData = getSeries(slug);
+---
+<Layout
+  title={`${seriesData.title} — VASS GERGŐ`}
+  description={seriesData.description || `${seriesData.title} — a painting series by Vass Gergő.`}
+>
+  <Header />
+  <main>
+    <section class="series-hero">
+      <a href="/#series" class="back-link">&larr; All Series</a>
+      <h1 class="series-page-title">{seriesData.title}</h1>
+      {seriesData.description && <p class="series-page-desc">{seriesData.description}</p>}
+    </section>
+    <section class="gallery-section series-pieces">
+      {seriesData.images.length === 0 ? (
+        <p class="series-empty">No pieces uploaded yet for this series.</p>
+      ) : (
+        <div class="gallery-grid">
+          {seriesData.images.map((img, i) => {
+            const meta = [img.technique, img.size, img.date].filter(Boolean).join(' · ');
+            const revealDelay = `--reveal-delay: ${Math.min(i, 10) * 70}ms`;
+            return (
+              <article
+                class="artwork"
+                data-zoom
+                data-reveal
+                style={revealDelay}
+                data-title={img.title}
+                data-meta={meta}
+                data-src={img.src}
+              >
+                <div class="artwork-frame">
+                  <img src={img.thumbSrc} alt={img.title} loading="lazy" />
+                </div>
+                <div class="artwork-info">
+                  <span class="artwork-title">{img.title}</span>
+                  <span class="artwork-meta">{img.date}</span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  </main>
+  <Footer />
+  <Lightbox />
+</Layout>

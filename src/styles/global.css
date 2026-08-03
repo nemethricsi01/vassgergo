@@ -149,11 +149,13 @@ img{ max-width:100%; display:block; }
 }
 .hero-bg{
   position: absolute;
-  inset: 0;
+  top: -10%; left: 0; right: 0;
+  height: 120%;
   z-index: 0;
   background-size: cover;
   background-position: center 30%;
   filter: saturate(0.65) brightness(0.5) contrast(1.05);
+  will-change: transform;
 }
 .hero::before{
   content:"";
@@ -227,6 +229,7 @@ section{ padding: 8rem 6vw; position: relative; }
   opacity: 0;
   transform: translateY(30px);
   transition: opacity 900ms ease, transform 900ms ease;
+  transition-delay: var(--reveal-delay, 0ms);
 }
 [data-reveal].in-view{ opacity: 1; transform: translateY(0); }
 .section-title.in-view{ opacity: 1; transform: translateY(0); }
@@ -307,6 +310,38 @@ section{ padding: 8rem 6vw; position: relative; }
 }
 .artwork-title{ font-family:'Cormorant Garamond', serif; font-size: 1.15rem; font-style: italic; }
 .artwork-meta{ font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(236,229,216,0.55); text-transform: uppercase; }
+
+/* ---------- series ---------- */
+a.artwork{ display: block; }
+.series-empty{
+  color: rgba(236,229,216,0.55);
+  font-size: 0.95rem;
+}
+.series-hero{
+  padding: clamp(6.5rem, 14vw, 10rem) 6vw 2rem;
+  max-width: 760px;
+}
+.series-hero .back-link{
+  display: inline-block;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(236,229,216,0.6);
+  margin-bottom: 1.6rem;
+  transition: color 250ms ease;
+}
+.series-hero .back-link:hover{ color: var(--flesh); }
+.series-page-title{
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-style: italic;
+}
+.series-page-desc{
+  margin-top: 1.2rem;
+  color: rgba(236,229,216,0.75);
+  line-height: 1.75;
+  max-width: 60ch;
+}
+.series-pieces{ padding-top: 0; }
 
 /* ---------- about ---------- */
 .about-section{

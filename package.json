@@ -4,12 +4,15 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-series-pages.mjs && node scripts/build-thumbnails.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/build-series-pages.mjs && node scripts/build-thumbnails.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.0.4"
+    "astro": "^7.0.4",
+    "sharp": "^0.35.2"
   }
 }

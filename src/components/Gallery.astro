@@ -1,55 +1,61 @@
 ---
-const works = [
-  { title: 'Fracture',   year: '2024', medium: 'Oil on canvas', file: 'work-1.jpg',  palette: 0 },
-  { title: 'Playroom',   year: '2024', medium: 'Oil on canvas', file: 'work-2.jpg',  palette: 1, wide: true },
-  { title: 'Witness',    year: '2022', medium: 'Oil on canvas', file: 'work-3.jpg',  palette: 2 },
-  { title: 'Extraction', year: '2023', medium: 'Oil on canvas', file: 'work-4.jpg',  palette: 0 },
-  { title: 'Second Skin',year: '2023', medium: 'Oil on canvas', file: 'work-5.jpg',  palette: 1 },
-  { title: 'Two-Faced',  year: '2024', medium: 'Oil on canvas', file: 'work-6.jpg',  palette: 2 },
-  { title: 'Unmasked',   year: '2023', medium: 'Oil on canvas', file: 'work-7.jpg',  palette: 0 },
-  { title: 'Hollow',     year: '2022', medium: 'Oil on canvas', file: 'work-8.jpg',  palette: 1 },
-  { title: 'Beneath',    year: '2024', medium: 'Oil on canvas', file: 'work-9.jpg',  palette: 2 },
-  { title: 'Bleed',      year: '2023', medium: 'Oil on canvas', file: 'work-10.jpg', palette: 0 },
-  { title: 'Double',     year: '2022', medium: 'Oil on canvas', file: 'work-11.jpg', palette: 1 },
-  { title: 'Undone',     year: '2024', medium: 'Oil on canvas', file: 'work-12.jpg', palette: 2 },
-];
+import { getAllSeriesImages } from '../lib/series.js';
 
-const palettes = [
-  { a: '#22303a', b: '#0e1116', mid: '#4a2e2a', mask: '#e7d9c4' }, // golden hair / porcelain mask
-  { a: '#173a44', b: '#0a1418', mid: '#274b4f', mask: '#efe2d0' }, // teal doll
-  { a: '#2a1214', b: '#0c0708', mid: '#173a44', mask: '#e3d6c6' }, // dark red / blue mask
-];
+const pool = getAllSeriesImages();
+const SELECTED_COUNT = Math.min(9, pool.length);
 ---
 <section id="work" class="gallery-section">
   <h2 class="section-title" data-reveal>Selected Work</h2>
-  <div class="gallery-grid">
-    {works.map((w) => {
-      const p = palettes[w.palette];
-      const style = `--pl-a:${p.a}; --pl-b:${p.b}; --pl-mid:${p.mid}; --pl-mask:${p.mask}`;
-      return (
-        <article
-          class:list={['artwork', { 'artwork--wide': w.wide }]}
-          data-title={w.title}
-          data-meta={`${w.medium}, ${w.year}`}
-          data-file={w.file}
-          data-bg={p.b}
-          data-wide={w.wide ? 'true' : undefined}
-        >
-          <div class="artwork-frame" style={style}>
-            <img
-              src={`images/${w.file}`}
-              alt={w.title}
-              loading="lazy"
-              onerror="this.style.display='none'; this.parentElement.classList.add('placeholder')"
-            />
-            <div class="mask-overlay"></div>
-          </div>
-          <div class="artwork-info">
-            <span class="artwork-title">{w.title}</span>
-            <span class="artwork-meta">{w.year}</span>
-          </div>
-        </article>
-      );
-    })}
-  </div>
+  {pool.length === 0 ? (
+    <p class="series-empty" data-reveal>
+      Selected pieces will appear here once a series has photos — see <code>public/images/series/README.txt</code>.
+    </p>
+  ) : (
+    <div
+      class="gallery-grid"
+      id="selectedWorkGrid"
+      data-pool={JSON.stringify(pool)}
+      data-count={SELECTED_COUNT}
+    ></div>
+  )}
 </section>
+
+<script>
+  // A fresh random subset of every painting across every series, picked
+  // client-side so it reshuffles on each page load/refresh rather than
+  // staying fixed until the next site build. Runs before main.js's
+  // lightbox setup (script tags execute in document order), so the
+  // pieces it injects are already in the DOM by the time that code
+  // looks for [data-zoom] elements to bind.
+  const grid = document.getElementById('selectedWorkGrid');
+  if (grid) {
+    const pool = JSON.parse(grid.dataset.pool || '[]');
+    const count = Number(grid.dataset.count) || 0;
+
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+    grid.innerHTML = pool
+      .slice(0, count)
+      .map(
+        (w, i) => `
+          <article class="artwork" data-zoom data-reveal style="--reveal-delay: ${Math.min(i, 10) * 70}ms" data-title="${esc(w.title)}" data-meta="${esc(w.meta)}" data-src="${esc(w.src)}">
+            <div class="artwork-frame">
+              <img src="${esc(w.thumbSrc)}" alt="${esc(w.title)}" loading="lazy">
+              <div class="mask-overlay"></div>
+            </div>
+            <div class="artwork-info">
+              <span class="artwork-title">${esc(w.title)}</span>
+              <span class="artwork-meta">${esc(w.meta)}</span>
+            </div>
+          </article>
+        `
+      )
+      .join('');
+  }
+</script>

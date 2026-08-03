@@ -1,13 +1,9 @@
-Drop your painting photos here with these filenames and the gallery will pick them up automatically
-(until then, each slot shows a stylized placeholder in the same palette):
+portrait.jpg -> your photo/portrait for the Statement section
 
-  work-1.jpg   -> "Beneath"
-  work-2.jpg   -> "Two-Faced"
-  work-3.jpg   -> "Marionette"
-  work-4.jpg   -> "Unmasked"
-  work-5.jpg   -> "Second Skin"
-  work-6.jpg   -> "Hollow"
-  portrait.jpg -> your photo/portrait for the Statement section
+"Selected Work" on the homepage is no longer a fixed list — it picks a
+random set of paintings from across all your series on every page load.
+To add pieces to that pool, add them to a series folder instead: see
+public/images/series/README.txt.
 
-Titles, years, and medium can be edited in src/components/Gallery.astro (the `works` array at the top).
-To add more pieces, add another object to that array (and a matching image file here).
+The old work-1.jpg..work-12.jpg placeholders are unused now and can be
+deleted whenever you like.

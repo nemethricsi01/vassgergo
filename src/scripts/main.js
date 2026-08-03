@@ -6,9 +6,9 @@ const lbMeta = document.getElementById("lbMeta");
 const lightboxClose = document.getElementById("lightboxClose");
 
 function openLightbox(el) {
-  const { title, meta, file, bg, wide } = el.dataset;
-  lightboxMedia.style.backgroundImage = `url(images/${file})`;
-  lightboxMedia.style.backgroundColor = bg;
+  const { title, meta, src, bg, wide } = el.dataset;
+  lightboxMedia.style.backgroundImage = `url("${src}")`;
+  lightboxMedia.style.backgroundColor = bg || "";
   lightboxMedia.classList.toggle("wide", wide === "true");
   lbTitle.textContent = title;
   lbMeta.textContent = meta;
@@ -16,24 +16,52 @@ function openLightbox(el) {
 }
 function closeLightbox() { lightbox.classList.remove("open"); }
 
-document.querySelectorAll(".artwork").forEach((el) => {
-  el.addEventListener("click", () => openLightbox(el));
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-zoom]");
+  if (el) openLightbox(el);
 });
 lightboxClose.addEventListener("click", closeLightbox);
 lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
 // ---------- scroll reveal ----------
+// Toggles rather than firing once, so scrolling back up past a piece
+// hides it again and it replays on the way back down.
 const revealTargets = document.querySelectorAll("[data-reveal], .section-title");
 const io = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("in-view");
-      io.unobserve(entry.target);
-    }
+    entry.target.classList.toggle("in-view", entry.isIntersecting);
   });
 }, { threshold: 0.15 });
 revealTargets.forEach((t) => io.observe(t));
+
+// ---------- hero parallax ----------
+const heroBg = document.querySelector(".hero-bg");
+const heroSection = document.querySelector(".hero");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (heroBg && heroSection && !prefersReducedMotion) {
+  let ticking = false;
+  function updateParallax() {
+    const rect = heroSection.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) {
+      const offset = Math.min(window.scrollY * 0.25, 60);
+      heroBg.style.transform = `translate3d(0, ${offset}px, 0)`;
+    }
+    ticking = false;
+  }
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+  updateParallax();
+}
 
 // ---------- eye cursor ----------
 const cursor = document.getElementById("cursorEye");

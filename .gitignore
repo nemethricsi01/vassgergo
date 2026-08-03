@@ -19,3 +19,9 @@ npm-debug.log*
 
 # astro
 .astro/
+
+# auto-generated per-series pages (see scripts/build-series-pages.mjs)
+src/pages/series/*.astro
+
+# auto-generated thumbnails (see scripts/build-thumbnails.mjs)
+public/images/series-thumbs/

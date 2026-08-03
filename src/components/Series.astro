@@ -1,0 +1,48 @@
+---
+import { getAllSeries } from '../lib/series.js';
+
+const seriesList = getAllSeries();
+
+const palettes = [
+  { a: '#22303a', b: '#0e1116', mid: '#4a2e2a', mask: '#e7d9c4' },
+  { a: '#173a44', b: '#0a1418', mid: '#274b4f', mask: '#efe2d0' },
+  { a: '#2a1214', b: '#0c0708', mid: '#173a44', mask: '#e3d6c6' },
+];
+---
+<section id="series" class="gallery-section series-section">
+  <h2 class="section-title" data-reveal>Series</h2>
+  {seriesList.length === 0 ? (
+    <p class="series-empty" data-reveal>
+      Series will appear here — add a folder under <code>public/images/series/</code> to publish one.
+    </p>
+  ) : (
+    <div class="gallery-grid">
+      {seriesList.map((s, i) => {
+        const p = palettes[i % palettes.length];
+        const style = `--pl-a:${p.a}; --pl-b:${p.b}; --pl-mid:${p.mid}; --pl-mask:${p.mask}`;
+        const count = s.images.length;
+        const countLabel = count === 0 ? 'Coming soon' : `${count} ${count === 1 ? 'piece' : 'pieces'}`;
+        const revealDelay = `--reveal-delay: ${Math.min(i, 10) * 70}ms`;
+        return (
+          <a href={`/series/${s.slug}/`} class="artwork" data-reveal style={revealDelay}>
+            <div class:list={['artwork-frame', { placeholder: !s.cover }]} style={style}>
+              {s.cover && (
+                <img
+                  src={s.cover.thumbSrc}
+                  alt={s.title}
+                  loading="lazy"
+                  onerror="this.style.display='none'; this.parentElement.classList.add('placeholder')"
+                />
+              )}
+              <div class="mask-overlay"></div>
+            </div>
+            <div class="artwork-info">
+              <span class="artwork-title">{s.title}</span>
+              <span class="artwork-meta">{countLabel}</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  )}
+</section>
