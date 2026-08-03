@@ -1,16 +1,24 @@
 ---
+import { defaultLocale, t } from '../i18n/ui.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const hero = t(lang).hero;
 ---
 <section id="top" class="hero">
   <div class="hero-bg" style="background-image:url(images/work-4.jpg)"></div>
   <div class="hero-inner">
-    <p class="hero-eyebrow">Oil on canvas</p>
+    <p class="hero-eyebrow">{hero.eyebrow}</p>
     <h1 class="hero-title">
-      <span>the face</span>
-      <span>you keep</span>
-      <span class="ital">underneath</span>
+      <span>{hero.titleLines[0]}</span>
+      <span>{hero.titleLines[1]}</span>
+      <span class="ital">{hero.titleLines[2]}</span>
     </h1>
-    <p class="hero-sub">A study of masks, doubles, and the porcelain thing that answers when you knock.</p>
-    <a href="#work" class="scroll-cue" aria-label="Scroll to work">
+    <p class="hero-sub">{hero.sub}</p>
+    <a href="#work" class="scroll-cue" aria-label={hero.scrollCue}>
       <span></span>
     </a>
   </div>

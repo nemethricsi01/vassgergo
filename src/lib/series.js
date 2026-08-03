@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { defaultLocale } from '../i18n/ui.js';
 
 // public/images/series/, resolved from the project root. Astro's build
 // step bundles this module into dist/, which would break an
@@ -7,6 +8,7 @@ import path from 'node:path';
 // instead of the source tree) — process.cwd() stays correct because
 // dev/build/the codegen script are always run from the project root.
 const SERIES_ROOT = path.join(process.cwd(), 'public', 'images', 'series') + path.sep;
+const MATERIALS_PATH = `${SERIES_ROOT}_materials.json`;
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|avif)$/i;
 
@@ -32,28 +34,73 @@ function titleCase(name) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+// _series.json's title/description can be a plain string (shown as-is in
+// every language) or {hu: "...", en: "..."} for a real per-language value.
+function pickLang(value, lang) {
+  if (value == null) return '';
+  if (typeof value === 'string') return value;
+  return value[lang] || value.hu || value.en || '';
+}
+
+let materialsCache = null;
+// public/images/series/_materials.json translates the paint/media words
+// artists type in filenames (Hungarian, by convention) into English —
+// e.g. "vászon" -> "canvas". User-editable, same spirit as _series.json.
+function getMaterials() {
+  if (materialsCache) return materialsCache;
+  try {
+    materialsCache = JSON.parse(fs.readFileSync(MATERIALS_PATH, 'utf-8'));
+  } catch {
+    materialsCache = {};
+  }
+  return materialsCache;
+}
+
 // Filenames encode painting info as: title;typeofpaint,typeofmedia;canvassize;date.ext
 function parseFilename(filename) {
   const base = filename.replace(IMAGE_EXT, '');
   const [rawTitle, rawTechnique, rawSize, rawDate] = base.split(';').map((s) => s?.trim());
   const [paint, media] = (rawTechnique || '').split(',').map((s) => s?.trim());
-  const technique = [paint, media].filter(Boolean).join(' on ');
   return {
     title: rawTitle || base,
-    technique,
+    paint: paint || '',
+    media: media || '',
     size: rawSize || '',
     date: rawDate || '',
   };
 }
 
-function readSeriesMeta(dir) {
-  const metaPath = `${dir}/_series.json`;
-  if (!fs.existsSync(metaPath)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(metaPath, 'utf-8'));
-  } catch {
-    return {};
+// English gets each material word translated and joined "on" (e.g. "Acrylic
+// on canvas"); Hungarian is shown comma-joined exactly as typed — that's the
+// standard Hungarian art-listing convention (e.g. "olaj, vászon"), and
+// avoids having to grammatically inflect "vászon" -> "vásznon" etc.
+function formatTechnique(paint, media, lang) {
+  if (!paint && !media) return '';
+  if (lang === 'en') {
+    const materials = getMaterials();
+    const paintEn = paint ? materials[paint.toLowerCase()] || paint : '';
+    const mediaEn = media ? materials[media.toLowerCase()] || media : '';
+    const en = [paintEn, mediaEn].filter(Boolean).join(' on ');
+    return en.charAt(0).toUpperCase() + en.slice(1);
   }
+  return [paint, media].filter(Boolean).join(', ');
+}
+
+function readJson(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+  } catch {
+    return null;
+  }
+}
+
+// Per-series _titles.json maps a painting's original (filename) title to its
+// English one, e.g. {"Esti rutin": "Evening Routine"}. Missing/untranslated
+// titles just fall back to the original in every language.
+function localizeTitle(original, translations, lang) {
+  if (lang === 'en' && translations[original]) return translations[original];
+  return original;
 }
 
 // Percent-encode a path segment, but leave ';' and ',' literal. Both are
@@ -81,23 +128,28 @@ function thumbUrl(originalUrl) {
   return `${originalUrl.replace('/images/series/', '/images/series-thumbs/')}.webp`;
 }
 
-function readSeriesDir(dirName) {
+function readSeriesDir(dirName, lang) {
   const dir = `${SERIES_ROOT}${dirName}`;
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return null;
 
-  const meta = readSeriesMeta(dir);
+  const meta = readJson(`${dir}/_series.json`) || {};
+  const titleTranslations = readJson(`${dir}/_titles.json`) || {};
   const files = fs.readdirSync(dir).filter((f) => IMAGE_EXT.test(f));
   const coverFile = files.find((f) => /^cover\./i.test(f));
   const paintingFiles = files.filter((f) => f !== coverFile);
 
   const images = paintingFiles
     .map((file) => {
+      const parsed = parseFilename(file);
       const src = imageUrl(dirName, file);
       return {
         file,
         src,
         thumbSrc: thumbUrl(src),
-        ...parseFilename(file),
+        title: localizeTitle(parsed.title, titleTranslations, lang),
+        technique: formatTechnique(parsed.paint, parsed.media, lang),
+        size: parsed.size,
+        date: parsed.date,
       };
     })
     .sort((a, b) => {
@@ -116,28 +168,28 @@ function readSeriesDir(dirName) {
   return {
     slug: slugify(dirName),
     dirName,
-    title: meta.title || titleCase(dirName),
-    description: meta.description || '',
+    title: pickLang(meta.title, lang) || titleCase(dirName),
+    description: pickLang(meta.description, lang),
     images,
     cover,
   };
 }
 
-export function getAllSeries() {
+export function getAllSeries(lang = defaultLocale) {
   if (!fs.existsSync(SERIES_ROOT)) return [];
   return fs
     .readdirSync(SERIES_ROOT, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .sort()
-    .map((dirName) => readSeriesDir(dirName))
+    .map((dirName) => readSeriesDir(dirName, lang))
     .filter(Boolean);
 }
 
 // Flat pool of every painting across every series, for features like the
 // homepage's randomly-picked "Selected Work" section.
-export function getAllSeriesImages() {
-  return getAllSeries().flatMap((s) =>
+export function getAllSeriesImages(lang = defaultLocale) {
+  return getAllSeries(lang).flatMap((s) =>
     s.images.map((img) => ({
       title: img.title,
       meta: [img.technique, img.date].filter(Boolean).join(', '),
@@ -147,12 +199,12 @@ export function getAllSeriesImages() {
   );
 }
 
-export function getSeries(slug) {
+export function getSeries(slug, lang = defaultLocale) {
   if (!fs.existsSync(SERIES_ROOT)) return null;
   const dirName = fs
     .readdirSync(SERIES_ROOT, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .find((name) => slugify(name) === slug);
-  return dirName ? readSeriesDir(dirName) : null;
+  return dirName ? readSeriesDir(dirName, lang) : null;
 }

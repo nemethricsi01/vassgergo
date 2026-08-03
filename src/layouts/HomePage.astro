@@ -1,0 +1,41 @@
+---
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Gallery from '../components/Gallery.astro';
+import Series from '../components/Series.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { defaultLocale, localeHome, otherLocale } from '../i18n/ui.js';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const homeHref = localeHome(lang);
+const altHref = localeHome(otherLocale(lang));
+
+const titles = {
+  en: 'VASS GERGŐ — Paintings',
+  hu: 'VASS GERGŐ — Festmények',
+};
+const descriptions = {
+  en: 'Oil paintings of masks, doubles, and the space underneath the face.',
+  hu: 'Olajfestmények maszkokról, hasonmásokról, és az arc alatti térről.',
+};
+---
+<Layout lang={lang} title={titles[lang] || titles[defaultLocale]} description={descriptions[lang] || descriptions[defaultLocale]}>
+  <Header lang={lang} homeHref={homeHref} altHref={altHref} />
+  <main>
+    <Hero lang={lang} />
+    <Gallery lang={lang} />
+    <Series lang={lang} />
+    <About lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <Footer lang={lang} />
+  <Lightbox />
+</Layout>

@@ -1,7 +1,15 @@
 ---
 import { getAllSeries } from '../lib/series.js';
+import { defaultLocale, localeHome, t } from '../i18n/ui.js';
 
-const seriesList = getAllSeries();
+interface Props {
+  lang?: string;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const strings = t(lang).series;
+const seriesList = getAllSeries(lang);
+const seriesHrefPrefix = `${localeHome(lang)}series/`;
 
 const palettes = [
   { a: '#22303a', b: '#0e1116', mid: '#4a2e2a', mask: '#e7d9c4' },
@@ -10,21 +18,19 @@ const palettes = [
 ];
 ---
 <section id="series" class="gallery-section series-section">
-  <h2 class="section-title" data-reveal>Series</h2>
+  <h2 class="section-title" data-reveal>{strings.heading}</h2>
   {seriesList.length === 0 ? (
-    <p class="series-empty" data-reveal>
-      Series will appear here — add a folder under <code>public/images/series/</code> to publish one.
-    </p>
+    <p class="series-empty" data-reveal>{strings.empty}</p>
   ) : (
     <div class="gallery-grid">
       {seriesList.map((s, i) => {
         const p = palettes[i % palettes.length];
         const style = `--pl-a:${p.a}; --pl-b:${p.b}; --pl-mid:${p.mid}; --pl-mask:${p.mask}`;
         const count = s.images.length;
-        const countLabel = count === 0 ? 'Coming soon' : `${count} ${count === 1 ? 'piece' : 'pieces'}`;
+        const countLabel = count === 0 ? strings.comingSoon : strings.count(count);
         const revealDelay = `--reveal-delay: ${Math.min(i, 10) * 70}ms`;
         return (
-          <a href={`/series/${s.slug}/`} class="artwork" data-reveal style={revealDelay}>
+          <a href={`${seriesHrefPrefix}${s.slug}/`} class="artwork" data-reveal style={revealDelay}>
             <div class:list={['artwork-frame', { placeholder: !s.cover }]} style={style}>
               {s.cover && (
                 <img

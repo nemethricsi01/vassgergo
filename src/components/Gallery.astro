@@ -1,15 +1,20 @@
 ---
 import { getAllSeriesImages } from '../lib/series.js';
+import { defaultLocale, t } from '../i18n/ui.js';
 
-const pool = getAllSeriesImages();
+interface Props {
+  lang?: string;
+}
+
+const { lang = defaultLocale } = Astro.props;
+const strings = t(lang).work;
+const pool = getAllSeriesImages(lang);
 const SELECTED_COUNT = Math.min(9, pool.length);
 ---
 <section id="work" class="gallery-section">
-  <h2 class="section-title" data-reveal>Selected Work</h2>
+  <h2 class="section-title" data-reveal>{strings.heading}</h2>
   {pool.length === 0 ? (
-    <p class="series-empty" data-reveal>
-      Selected pieces will appear here once a series has photos — see <code>public/images/series/README.txt</code>.
-    </p>
+    <p class="series-empty" data-reveal>{strings.empty}</p>
   ) : (
     <div
       class="gallery-grid"

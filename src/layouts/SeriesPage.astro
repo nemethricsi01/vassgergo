@@ -4,28 +4,34 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { getSeries } from '../lib/series.js';
+import { defaultLocale, localeHome, otherLocale, t } from '../i18n/ui.js';
 
 interface Props {
   slug: string;
+  lang?: string;
 }
 
-const { slug } = Astro.props;
-const seriesData = getSeries(slug);
+const { slug, lang = defaultLocale } = Astro.props;
+const seriesData = getSeries(slug, lang);
+const strings = t(lang).series;
+const homeHref = localeHome(lang);
+const altHref = `${localeHome(otherLocale(lang))}series/${slug}/`;
 ---
 <Layout
+  lang={lang}
   title={`${seriesData.title} — VASS GERGŐ`}
   description={seriesData.description || `${seriesData.title} — a painting series by Vass Gergő.`}
 >
-  <Header />
+  <Header lang={lang} homeHref={homeHref} altHref={altHref} />
   <main>
     <section class="series-hero">
-      <a href="/#series" class="back-link">&larr; All Series</a>
+      <a href={`${homeHref}#series`} class="back-link">{strings.allSeries}</a>
       <h1 class="series-page-title">{seriesData.title}</h1>
       {seriesData.description && <p class="series-page-desc">{seriesData.description}</p>}
     </section>
     <section class="gallery-section series-pieces">
       {seriesData.images.length === 0 ? (
-        <p class="series-empty">No pieces uploaded yet for this series.</p>
+        <p class="series-empty">{strings.noPieces}</p>
       ) : (
         <div class="gallery-grid">
           {seriesData.images.map((img, i) => {
@@ -55,6 +61,6 @@ const seriesData = getSeries(slug);
       )}
     </section>
   </main>
-  <Footer />
+  <Footer lang={lang} />
   <Lightbox />
 </Layout>

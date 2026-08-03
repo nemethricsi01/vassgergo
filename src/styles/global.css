@@ -135,6 +135,14 @@ img{ max-width:100%; display:block; }
   transition: right 250ms ease;
 }
 .site-nav a:hover::after{ right: 0; }
+.site-nav a.lang-switch{
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+}
+.site-nav a.lang-switch::after{ display: none; }
+.site-nav a.lang-switch:hover{ border-color: var(--gold); color: var(--gold); }
 
 /* ---------- hero ---------- */
 .hero{

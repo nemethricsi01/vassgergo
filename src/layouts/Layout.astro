@@ -3,17 +3,19 @@ import CursorEye from '../components/CursorEye.astro';
 import '../styles/global.css';
 
 interface Props {
+  lang?: string;
   title?: string;
   description?: string;
 }
 
 const {
+  lang = 'en',
   title = 'VASS GERGŐ — Paintings',
   description = 'Oil paintings of masks, doubles, and the space underneath the face.',
 } = Astro.props;
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

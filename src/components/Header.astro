@@ -1,11 +1,23 @@
 ---
+import { defaultLocale, localeLabel, otherLocale, t } from '../i18n/ui.js';
+
+interface Props {
+  lang?: string;
+  homeHref?: string;
+  altHref?: string;
+}
+
+const { lang = defaultLocale, homeHref = '/', altHref = '/hu/' } = Astro.props;
+const nav = t(lang).nav;
+const otherLang = otherLocale(lang);
 ---
 <header class="site-header">
-  <a href="/" class="wordmark">VASS GERGŐ</a>
+  <a href={homeHref} class="wordmark">VASS GERGŐ</a>
   <nav class="site-nav">
-    <a href="/#work">Work</a>
-    <a href="/#series">Series</a>
-    <a href="/#about">Statement</a>
-    <a href="/#contact">Contact</a>
+    <a href={`${homeHref}#work`}>{nav.work}</a>
+    <a href={`${homeHref}#series`}>{nav.series}</a>
+    <a href={`${homeHref}#about`}>{nav.statement}</a>
+    <a href={`${homeHref}#contact`}>{nav.contact}</a>
+    <a href={altHref} class="lang-switch" aria-label={`Switch to ${otherLang === 'hu' ? 'Hungarian' : 'English'}`}>{localeLabel[otherLang]}</a>
   </nav>
 </header>
