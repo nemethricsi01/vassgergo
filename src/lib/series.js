@@ -56,13 +56,22 @@ function getMaterials() {
   return materialsCache;
 }
 
+// Windows filenames can't contain a literal ? (or \ / : * " < > |) — this is
+// the stand-in for a question mark specifically, swapped back for display.
+// Extend this list if another forbidden character needs the same treatment.
+const TITLE_ESCAPES = [[/\s*\(kérdőjel\)/giu, '?']];
+
+function unescapeTitle(title) {
+  return TITLE_ESCAPES.reduce((acc, [pattern, replacement]) => acc.replace(pattern, replacement), title);
+}
+
 // Filenames encode painting info as: title;typeofpaint,typeofmedia;canvassize;date.ext
 function parseFilename(filename) {
   const base = filename.replace(IMAGE_EXT, '');
   const [rawTitle, rawTechnique, rawSize, rawDate] = base.split(';').map((s) => s?.trim());
   const [paint, media] = (rawTechnique || '').split(',').map((s) => s?.trim());
   return {
-    title: rawTitle || base,
+    title: unescapeTitle(rawTitle || base),
     paint: paint || '',
     media: media || '',
     size: rawSize || '',
