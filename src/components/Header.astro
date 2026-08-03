@@ -13,6 +13,9 @@ const otherLang = otherLocale(lang);
 ---
 <header class="site-header">
   <a href={homeHref} class="wordmark">VASS GERGŐ</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
   <nav class="site-nav">
     <a href={`${homeHref}#work`}>{nav.work}</a>
     <a href={`${homeHref}#series`}>{nav.series}</a>
@@ -21,3 +24,20 @@ const otherLang = otherLocale(lang);
     <a href={altHref} class="lang-switch" aria-label={`Switch to ${otherLang === 'hu' ? 'Hungarian' : 'English'}`}>{localeLabel[otherLang]}</a>
   </nav>
 </header>
+
+<script>
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('navToggle');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = header.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  header?.querySelectorAll('.site-nav a').forEach((a) => {
+    a.addEventListener('click', () => {
+      header.classList.remove('menu-open');
+      toggle?.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>

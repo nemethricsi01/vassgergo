@@ -52,6 +52,26 @@ touching the filesystem directly.
    Instagram and Artsy). Now: `hello@gergoarts.net` (matches the real
    domain), real Instagram (`instagram.com/gergo_arts`), Artsy link removed
    entirely since there's no Artsy profile.
+8. **Painting title unescaping** — Windows filenames can't contain a literal
+   `?` (or `\ / : * " < > |`), so titles that need one use a text stand-in
+   like `Ki vagy(kérdőjel)` — `series.js`'s `TITLE_ESCAPES` swaps it back to
+   `?` for display. Extend that list if another forbidden character shows
+   up in a title.
+9. **Mobile nav + smaller mobile grid** — the header (wordmark + 4 nav links
+   + language pill) overflowed and wrapped on phone widths once "Series" and
+   the language switch were added. Below 700px it's now a hamburger menu
+   (`.nav-toggle` in `Header.astro`, toggles `.menu-open` on `.site-header`,
+   which also drops `mix-blend-mode` for that state so the dropdown gets a
+   real opaque background instead of blending unpredictably against page
+   content). Same breakpoint also switches every `.gallery-grid` to 2
+   columns, and `Gallery.astro`'s random picker shows 6 pieces instead of 9
+   on narrow screens — together these cut "Selected Work"'s scroll height
+   by about 75% on phone-sized viewports.
+   **Gotcha if you touch `.nav-toggle` again**: `<button>` elements don't
+   inherit `color` from ancestors by default (a real CSS quirk, not
+   Astro-specific) — the icon needs `color: inherit` explicitly or
+   `currentColor` silently resolves to black and the icon becomes invisible
+   against the dark header. Lost some time to this exact bug once already.
 
 ## Windows/Astro gotchas — read before touching routing
 

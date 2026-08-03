@@ -35,7 +35,12 @@ const SELECTED_COUNT = Math.min(9, pool.length);
   const grid = document.getElementById('selectedWorkGrid');
   if (grid) {
     const pool = JSON.parse(grid.dataset.pool || '[]');
-    const count = Number(grid.dataset.count) || 0;
+    // Fewer picks on small screens — the grid is single/double-column there,
+    // so the full desktop count means a lot of scrolling before reaching
+    // the Series section below it.
+    const isMobile = window.matchMedia('(max-width: 700px)').matches;
+    const desktopCount = Number(grid.dataset.count) || 0;
+    const count = Math.min(pool.length, isMobile ? 6 : desktopCount);
 
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
